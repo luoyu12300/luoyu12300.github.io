@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎮 AI游戏昵称生成器 - 懒癌患者必备</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 30px;
+            padding: 40px;
+            max-width: 800px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        .style-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .style-btn {
+            padding: 15px 20px;
+            border: 3px solid #667eea;
+            background: white;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1em;
+            font-weight: bold;
+            color: #667eea;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .style-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .style-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: #764ba2;
+        }
+
+        .style-btn::before {
+            content: attr(data-emoji);
+            font-size: 1.5em;
+            margin-right: 8px;
+        }
+
+        .result-area {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 20px;
+            padding: 40px;
+            margin: 30px 0;
+            min-height: 150px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        .nickname-display {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+            animation: bounce 0.5s ease;
+            word-break: break-all;
+        }
+
+        @keyframes bounce {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.1);
+            }
+        }
+
+        .nickname-subtitle {
+            color: #666;
+            font-size: 0.9em;
+            text-align: center;
+            font-style: italic;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 15px 35px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-generate {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .btn-generate:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(245, 87, 108, 0.4);
+        }
+
+        .btn-copy {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }
+
+        .btn-copy:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(79, 172, 254, 0.4);
+        }
+
+        .btn-save {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            color: white;
+        }
+
+        .btn-save:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(67, 233, 123, 0.4);
+        }
+
+        .favorites {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 15px;
+        }
+
+        .favorites-title {
+            font-size: 1.3em;
+            color: #667eea;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .favorite-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .favorite-item {
+            background: white;
+            padding: 10px 15px;
+            border-radius: 20px;
+            border: 2px solid #667eea;
+            color: #667eea;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .favorite-item .delete-btn {
+            cursor: pointer;
+            color: #f5576c;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        .favorite-item .delete-btn:hover {
+            transform: scale(1.2);
+        }
+
+        .empty-state {
+            color: #999;
+            text-align: center;
+            padding: 20px;
+            font-style: italic;
+        }
+
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            animation: slideInRight 0.3s ease;
+            z-index: 1000;
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(100px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #999;
+            font-size: 0.9em;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 25px;
+            }
+
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .nickname-display {
+                font-size: 1.8em;
+            }
+
+            .style-selector {
+                grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+                gap: 10px;
+            }
+
+            .style-btn {
+                padding: 12px 15px;
+                font-size: 0.9em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎮 AI游戏昵称生成器</h1>
+        <p class="subtitle">✨ 懒癌患者必备 · 一键生成专属酷炫昵称 ✨</p>
+
+        <div class="style-selector">
+            <button class="style-btn active" data-style="cool" data-emoji="⚡">酷炫霸气</button>
+            <button class="style-btn" data-style="funny" data-emoji="😂">搞笑幽默</button>
+            <button class="style-btn" data-style="rhyme" data-emoji="🎵">押韵顺口</button>
+            <button class="style-btn" data-style="ancient" data-emoji="🏮">古风意境</button>
+            <button class="style-btn" data-style="cute" data-emoji="🌸">软萌可爱</button>
+            <button class="style-btn" data-style="mysterious" data-emoji="🌙">神秘高冷</button>
+        </div>
+
+        <div class="result-area">
+            <div id="nicknameDisplay" class="nickname-display">点击生成昵称</div>
+            <div id="nicknameSubtitle" class="nickname-subtitle">等待你的选择...</div>
+        </div>
+
+        <div class="action-buttons">
+            <button class="btn btn-generate" onclick="generateNickname()">🎲 生成昵称</button>
+            <button class="btn btn-copy" onclick="copyNickname()">📋 复制</button>
+            <button class="btn btn-save" onclick="saveFavorite()">❤️ 收藏</button>
+        </div>
+
+        <div class="favorites">
+            <div class="favorites-title">💖 我的收藏</div>
+            <div class="favorite-items" id="favoritesList">
+                <div class="empty-state">还没有收藏任何昵称哦~</div>
+            </div>
+        </div>
+
+        <div class="footer">
+            Made with ❤️ by AI · 让起名变得简单又有趣
+        </div>
+    </div>
+
+    <script>
+        // 昵称词库数据库
+        const nicknameDatabase = {
+            cool: {
+                prefixes: ['暗影', '狂龙', '幻影', '霸王', '破晓', '雷霆', '神威', '疾风', '寒冰', '烈焰', '星辰', '逆天', '至尊', '魔神', '王者', '战神', '傲世', '绝影', '虚空', '苍穹', '剑圣', '杀手', '狼王', '魅影', '修罗', '龙魂', '天罚', '圣裁', '终焉', '无烬', '赛博', '量子', '原初', '混沌', '星穹', '最终', '永恒', '不朽', '寂灭', '绝对'],
+                cores: ['杀手', '战神', '狂人', '霸主', '君临', '噬魂', '碎星', '斩月', '穿云', '裂天', '焚世', '灭绝', '无双', '孤傲', '冷血', '鬼刃', '龙吟', '凤鸣', '逆袭', '崛起', '称霸', '无敌', '屠龙', '猎魔', '傲天', '主宰', '审判', '流亡', '破军', '天尊', '幽灵', '漫游者', '执行官', '裁决者', '观测者', '支配者', '征服者', '守望者', '先驱', '使徒'],
+                suffixes: ['之王', '归来', '无敌', '至尊', '降临', '传说', '不败', '称王', '天下', '无双', '霸业', '争锋', '永恒', '封神', '不灭', '序曲', '终章', '契约', '化身', '行者', '协议', '序列', '编年史', '幻想', '挽歌'],
+                adjectives: ['冷酷的', '无情的', '霸气的', '邪魅的', '孤傲的', '神秘的', '强大的', '恐怖的', '炫酷的', '狂野的', '不羁的', '寂灭的', '永恒的', '最终的', '唯一的', '来自深渊的', '被选中的', '最后的', '失控的', '觉醒的']
+            },
+            funny: {
+                actions: ['吃辣', '打游戏', '熬夜', '拍照', '追剧', '怕黑', '拖延', '睡懒觉', '点外卖', '刷视频', '发呆', '做梦', '迟到', '摸鱼', '装死', '抢人头', '逛淘宝', '吃零食', '唱KTV', '云吸猫', '偷塔', '挂机', '送一血', '反向闪现', '原地TP', '卖队友', '空大', '脸探草丛', '插眼', '干饭'],
+                reactions: ['流鼻涕', '骂队友', '哭唧唧', '糊一脸', '抱枕头', '到最后', '忘带卡', '掉了线', '吃土了', '破产了', '秃头了', '胖三斤', '丑爆了', '菜到家', '笑出声', '没信号', '又饿了', '想静静', '被秀了', '又输了', '气鼓鼓', '忘吃药', '没睡醒', '想回家', '被单杀', '又空了', '好紧张', '手在抖', '网卡了', '我太难了'],
+                characters: ['咸鱼', '土豆', '肥宅', '社恐', '二哈', '企鹅', '考拉', '树懒', '熊猫', '海豹', '仓鼠', '浣熊', '单身狗', '柠檬精', '鸽子王', '键盘侠', '戏精', '小趴菜', '喜剧人', '干饭王', '摸鱼大师', '气氛组组长', '专业抬杠选手', '一级退堂鼓选手', '赖床冠军', '熬夜协会会长'],
+                states: ['超能打', '贼能吃', '爱摆烂', '装高手', '超会玩', '很能睡', '特能装', '爱凑热闹', '就是菜', '还爱玩', '有点困', '不想动', '只想躺', '天天水逆', '帅的睡不着', '丑的很有特点', '穷的只剩操作', '操作全靠吼', '意识跟不上', '全图乱逛'],
+                phrases: ['贫僧是来化缘的', '本宫不死尔等终究是臣', '我萌你惹不起', '人帅就是任性', '可惜不是你', '手滑点了关注', '我爸是李刚', '没钱别装X', '打完这把就睡', '我方水晶正在被攻击', '地球不爆炸我却想放假', '帅的睡不着', '扶我起来我还能送', '月亮不睡我不睡', '骑着蜗牛追高铁', '帅的被人砍', '我的蓝buff别碰', '专业卖队友三十年', '我太帅了怎么办', '对方网络不好']
+            },
+            rhyme: {
+                two: ['风云', '星辰', '雷电', '冰火', '龙凤', '剑魔', '天地', '日月', '山河', '战魂', '江湖', '傲骨', '豪杰', '孤狼', '战狼', '春秋', '黑白', '阴阳', '生死', '情仇', '爱恨', '离愁', '恩怨', '善恶', '古今'],
+                three: ['忘忧草', '断肠人', '夜未央', '月如钩', '梦如烟', '醉红尘', '叹浮生', '笑红尘', '叹离殇', '忆流年', '惜流光', '叹相思', '醉清风', '水中月', '镜中花', '风陵渡', '天涯客', '画中仙', '江南雨', '塞北雪', '东篱菊', '西窗烛', '南山南', '北海北'],
+                four: ['风花雪月', '笑傲江湖', '傲视苍穹', '天涯浪子', '剑指江山', '笑看风云', '醉卧沙场', '挥剑断情', '独孤求败', '一剑寒光', '云淡风轻', '梦回长安', '沧海桑田', '浮生若梦', '一叶知秋', '空谷幽兰', '对酒当歌', '策马奔腾', '煮酒论英雄', '一蓑烟雨任平生', '也无风雨也无晴'],
+                patterns: [
+                    {prefix: '爱吃', suffix: ['土豆', '西瓜', '草莓', '芒果', '榴莲', '小龙虾', '火锅', '烧烤', '辣条', '冰棍']},
+                    {prefix: '会飞的', suffix: ['猪', '鱼', '乌龟', '企鹅', '树懒', '蜗牛', '咸鱼', '奥特曼', '键盘', '鼠标']},
+                    {prefix: '超级', suffix: ['无敌', '厉害', '牛批', '菜鸟', '萌新', '大魔王', '小可爱', '幸运星', '倒霉蛋', '坑队友']},
+                    {prefix: '村里最', suffix: ['能打的', '能吃的', '帅的', '能跑的', '会玩的', '皮的', '靓的仔', '憨的']}
+                ]
+            },
+            ancient: {
+                surnames: ['慕容', '欧阳', '上官', '司徒', '独孤', '南宫', '令狐', '东方', '诸葛', '轩辕', '皇甫', '夏侯', '闻人', '赫连', '尉迟', '长孙', '宇文', '公孙', '澹台', '百里'],
+                names: ['云歌', '雪凝', '寒烟', '清秋', '晚风', '离殇', '惜月', '忆梦', '流光', '霜华', '倾城', '绝代', '无双', '琉璃', '子衿', '扶苏', '青衣', '未央', '若尘', '星河', '临渊', '辞雪', '观澜', '枕书', '问鼎', '忘川', '般若', '青玄'],
+                titles: ['剑客', '侠客', '公子', '姑娘', '少侠', '大侠', '居士', '道长', '仙子', '神医', '书生', '画师', '琴师', '棋圣', '隐士', '谪仙', '魔君', '妖王', '鬼谷', '药王'],
+                scenes: ['听雨', '观雪', '赏月', '弄琴', '煮酒', '饮茶', '作诗', '挥剑', '抚琴', '吟诗', '折柳', '望江', '登高', '临风', '醉卧', '凭栏', '对弈', '泼墨', '问茶', '寻梅'],
+                poetic: ['雨打梨花', '月影寒', '清亭长日', '青空未雨', '烟碎雨落', '瑾色长安', '醉西游', '半城烟沙', '墨染倾城', '素手挽歌', '一曲离殇', '三生石上', '彼岸花开', '浮生未歇', '长安初雪', '醉里挑灯看剑', '梦回江南', '凭栏听风', '一川烟草', '满城风絮']
+            },
+            cute: {
+                prefixes: ['小', '呆', '软', '萌', '甜', '奶', '乖', '迷你', '粉', '嫩', '糯', '团', '樱', '雪', '棉', '糖', '果', '布'],
+                animals: ['兔兔', '猫咪', '熊熊', '鸭鸭', '狗狗', '猪猪', '企鹅', '考拉', '仓鼠', '松鼠', '狐狸', '团子', '海豹', '布偶', '小奶龙', '糯米团', '芝士鼠', '小福泥'],
+                foods: ['草莓', '奶茶', '布丁', '棉花糖', '蛋糕', '冰淇淋', '糖果', '巧克力', '蜂蜜', '果冻', '泡芙', '舒芙蕾', '马卡龙', '甜甜圈', '芋泥波波', '杨枝甘露', '奥利奥', '奶盖'],
+                adjectives: ['软萌萌', '甜滋滋', '香喷喷', '圆滚滚', '胖嘟嘟', '萌萌哒', '乖乖的', '笨笨的', '懒洋洋', '气鼓鼓', '奶凶奶凶', '甜度超标', '可爱到犯规', '想被投喂', '今天也很困'],
+                suffixes: ['宝宝', '酱', '子', '丸', '球', '妹', '仔', '崽', '包', '酥', '朵朵', '团团', '冰', '露', '挞', '派']
+            },
+            mysterious: {
+                dark: ['暗夜', '黑暗', '深渊', '虚无', '幽冥', '寂灭', '永夜', '暗影', '黯然', '幽暗', '混沌', '归墟', '无光', '绝望', '虚数', '奇点', '黑洞', '湮灭'],
+                mystical: ['迷雾', '幻境', '梦魇', '轮回', '宿命', '预言', '神谕', '魅影', '幽灵', '亡灵', '彼岸', '星屑', '时墟', '碎梦', '观测者', '记录员', '熵', '维度'],
+                philosophical: ['悟道', '顿悟', '参禅', '入定', '涅槃', '顿悟', '空灵', '虚无', '寂静', '本我', '超我', '无相', '归一', '心流', '存在', '真理', '自由意志', '绝对理性'],
+                colors: ['银月', '紫电', '蓝焰', '黑羽', '白霜', '赤血', '金瞳', '灰烬', '苍白', '绯红', '碧落', '幽蓝', '漆黑', '纯白', '鎏金'],
+                titles: ['行者', '旅者', '游子', '过客', '隐者', '术士', '祭司', '先知', '守望者', '追寻者', '摆渡人', '织梦者', '拾荒人', '记录官', '守墓人', '时间旅行家', '命运编织者', '真理探求者', '秩序守护者', '混沌漫步者']
+            }
+        };
+
+        let currentStyle = 'cool';
+        let currentNickname = '';
+        let favorites = JSON.parse(localStorage.getItem('favorites') || '[]');
+
+        // 初始化
+        document.querySelectorAll('.style-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.style-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                currentStyle = this.dataset.style;
+            });
+        });
+
+        // AI昵称生成核心算法
+        function generateNickname() {
+            let nickname = '';
+            let subtitle = '';
+
+            const db = nicknameDatabase[currentStyle];
+
+            switch(currentStyle) {
+                case 'cool':
+                    // 组合模式：前缀+核心, 形容词+核心, 前缀+核心+后缀
+                    const coolPatterns = [
+                        () => randomChoice(db.prefixes) + randomChoice(db.cores),
+                        () => randomChoice(db.adjectives) + randomChoice(db.cores),
+                        () => randomChoice(db.prefixes) + randomChoice(db.cores) + randomChoice(db.suffixes)
+                    ];
+                    nickname = randomChoice(coolPatterns)();
+                    subtitle = '霸气侧漏 · 王者风范';
+                    break;
+
+                case 'funny':
+                     const funnyPatterns = [
+                        () => randomChoice(db.actions) + randomChoice(db.reactions),
+                        () => randomChoice(db.characters) + randomChoice(db.states),
+                        () => '会' + randomChoice(db.actions) + '的' + randomChoice(db.characters),
+                        () => randomChoice(db.phrases)
+                    ];
+                    nickname = randomChoice(funnyPatterns)();
+                    subtitle = '笑到肚子疼 😂';
+                    break;
+
+                case 'rhyme':
+                    const rhymePatterns = [
+                        () => { const p = randomChoice(db.patterns); return p.prefix + randomChoice(p.suffix); },
+                        () => randomChoice(db.three),
+                        () => randomChoice(db.four)
+                    ];
+                    nickname = randomChoice(rhymePatterns)();
+                    subtitle = '朗朗上口 · 顺口溜';
+                    break;
+
+                case 'ancient':
+                    const ancientPatterns = [
+                        () => randomChoice(db.surnames) + randomChoice(db.names),
+                        () => randomChoice(db.scenes) + '的' + randomChoice(db.titles, 1),
+                        () => randomChoice(db.poetic)
+                    ];
+                    nickname = randomChoice(ancientPatterns)();
+                    subtitle = '诗情画意 · 古韵悠长';
+                    break;
+
+                case 'cute':
+                    const cutePatterns = [
+                        () => randomChoice(db.prefixes) + randomChoice(db.animals),
+                        () => randomChoice(db.prefixes) + randomChoice(db.foods) + randomChoice(db.suffixes),
+                        () => randomChoice(db.adjectives) + '的' + randomChoice(db.animals)
+                    ];
+                    nickname = randomChoice(cutePatterns)();
+                    subtitle = '萌化你的心 💕';
+                    break;
+
+                case 'mysterious':
+                    const mysteriousPatterns = [
+                        () => randomChoice(db.dark) + randomChoice(db.titles, 1),
+                        () => randomChoice(db.colors) + randomChoice(db.titles),
+                        () => randomChoice(db.mystical) + '的' + randomChoice(db.titles)
+                    ];
+                    nickname = randomChoice(mysteriousPatterns)();
+                    subtitle = '神秘莫测 · 高深莫测';
+                    break;
+            }
+
+            currentNickname = nickname;
+            displayNickname(nickname, subtitle);
+        }
+
+        function displayNickname(nickname, subtitle) {
+            const display = document.getElementById('nicknameDisplay');
+            const sub = document.getElementById('nicknameSubtitle');
+            
+            display.style.animation = 'none';
+            setTimeout(() => {
+                display.textContent = nickname;
+                sub.textContent = subtitle;
+                display.style.animation = 'bounce 0.5s ease';
+            }, 10);
+        }
+
+        function copyNickname() {
+            if (!currentNickname || currentNickname === '点击生成昵称') {
+                showToast('请先生成一个昵称');
+                return;
+            }
+
+            // 使用 navigator.clipboard API (现代、安全的方法)
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(currentNickname).then(() => {
+                    showToast('✅ 已复制到剪贴板');
+                }).catch(err => {
+                    // 如果失败，尝试备用方法
+                    console.error('Clipboard API failed, trying fallback:', err);
+                    fallbackCopy(currentNickname);
+                });
+            } else {
+                // 如果 API 不可用，直接使用备用方法
+                fallbackCopy(currentNickname);
+            }
+        }
+
+        // 备用复制方法，兼容旧版浏览器
+        function fallbackCopy(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';  // 防止页面滚动
+            textarea.style.top = '0';
+            textarea.style.left = '0';
+            textarea.style.width = '2em';
+            textarea.style.height = '2em';
+            textarea.style.padding = '0';
+            textarea.style.border = 'none';
+            textarea.style.outline = 'none';
+            textarea.style.boxShadow = 'none';
+            textarea.style.background = 'transparent';
+            document.body.appendChild(textarea);
+            textarea.focus();
+            textarea.select();
+            try {
+                const successful = document.execCommand('copy');
+                if (successful) {
+                    showToast('✅ 已复制到剪贴板');
+                } else {
+                    showToast('❌ 复制失败，请手动复制');
+                }
+            } catch (err) {
+                console.error('Fallback copy failed:', err);
+                showToast('❌ 复制失败，请手动复制');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        function saveFavorite() {
+            if (!currentNickname) {
+                showToast('请先生成一个昵称');
+                return;
+            }
+
+            if (favorites.includes(currentNickname)) {
+                showToast('⚠️ 该昵称已收藏');
+                return;
+            }
+
+            favorites.push(currentNickname);
+            localStorage.setItem('favorites', JSON.stringify(favorites));
+            updateFavoritesList();
+            showToast('❤️ 收藏成功');
+        }
+
+        function deleteFavorite(nickname) {
+            favorites = favorites.filter(fav => fav !== nickname);
+            localStorage.setItem('favorites', JSON.stringify(favorites));
+            updateFavoritesList();
+            showToast('🗑️ 已删除');
+        }
+
+        function updateFavoritesList() {
+            const container = document.getElementById('favoritesList');
+            
+            if (favorites.length === 0) {
+                container.innerHTML = '<div class="empty-state">还没有收藏任何昵称哦~</div>';
+                return;
+            }
+
+            container.innerHTML = favorites.map(fav => `
+                <div class="favorite-item">
+                    <span>${fav}</span>
+                    <span class="delete-btn" onclick="deleteFavorite('${fav}')">×</span>
+                </div>
+            `).join('');
+        }
+
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.textContent = message;
+            document.body.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.animation = 'slideInRight 0.3s ease reverse';
+                setTimeout(() => toast.remove(), 300);
+            }, 2000);
+        }
+
+        function randomChoice(array) {
+            return array[Math.floor(Math.random() * array.length)];
+        }
+
+        // 初始化收藏列表
+        updateFavoritesList();
+
+        // 按Enter键生成
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                generateNickname();
+            }
+        });
+    </script>
+</body>
+</html>
